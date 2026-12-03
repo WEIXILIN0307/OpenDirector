@@ -1,0 +1,379 @@
+{
+  "testedCommit": "df426664f1d6ec38811cd78d38d711b02158dfe9",
+  "baseCommit": "319d7cfcccfd32f9d762b4a0a74de7be4e93c656",
+  "wheel": {
+    "name": "opendirector-0.1.6-py3-none-linux_x86_64.whl",
+    "sha256": "9ed254a72ea02774d29ec05e0e4eafd92c7828a796706a8ba77aa9222cf6e88c"
+  },
+  "profiles": {
+    "qwen3-tts-06b": {
+      "plan": {
+        "status": "eligible",
+        "profileSha256": "aa32ca53245076521b82a9061404ff421aa90322a4d2eb36591ebca1f2ce7d04",
+        "requiredDiskBytes": 5368709120,
+        "qualification": {
+          "status": "unvalidated",
+          "note": "Budgets are conservative preflight reservations, not measured minimum requirements."
+        }
+      },
+      "runtime": "vLLM and vLLM-Omni 0.32.0",
+      "sessionDuringInference": {
+        "session": 4080262,
+        "memberPids": [
+          4080262,
+          4081692,
+          4081693,
+          4084808
+        ],
+        "gpuWorkersMiB": {
+          "4081693": 15444,
+          "4084808": 1732
+        }
+      },
+      "sessionAfterStop": {
+        "session": 4080262,
+        "memberPids": [],
+        "gpuWorkersMiB": {}
+      },
+      "stop": {
+        "status": "stopped"
+      },
+      "artifacts": [
+        {
+          "status": "inference_verified",
+          "runId": "44540585-e23c-48eb-97ef-66c37edb4451",
+          "startedAt": "2026-12-03T11:08:53.785485+00:00",
+          "modelId": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+          "revision": "85e237c12c027371202489a0ec509ded67b5e4b5",
+          "revisionSource": "profile",
+          "profileSha256": "aa32ca53245076521b82a9061404ff421aa90322a4d2eb36591ebca1f2ce7d04",
+          "elapsedSeconds": 6.007,
+          "artifactSha256": "1d67d127f6a15e08a3de64bae4762b5ce783ce1da4cf9ac6acf12d2bb7517e4a",
+          "media": {
+            "codec": "mp3",
+            "sampleRate": 24000,
+            "channels": 1,
+            "durationSeconds": 7.824
+          },
+          "creativeReview": "pending",
+          "request": {
+            "input": "你好，这是一段在本地模型上生成的旁白。Hello, this is a locally generated narration.",
+            "voice": "vivian",
+            "response_format": "mp3",
+            "model": "Qwen/Qwen3-TTS-12Hz-0.6B-CustomVoice"
+          },
+          "fullAudioDecode": true,
+          "file": "qwen3-tts-06b-output.mp3",
+          "fileSha256": "1d67d127f6a15e08a3de64bae4762b5ce783ce1da4cf9ac6acf12d2bb7517e4a"
+        }
+      ]
+    },
+    "qwen3-asr-06b": {
+      "plan": {
+        "status": "eligible",
+        "profileSha256": "8dcfc5d26e8b09813e674f18ba714b50c483f65af4f28baad4a8110090ac8dff",
+        "requiredDiskBytes": 5368709120,
+        "qualification": {
+          "status": "unvalidated",
+          "note": "Budgets are conservative preflight reservations, not measured minimum requirements."
+        }
+      },
+      "runtime": "vLLM 0.32.0",
+      "sessionDuringInference": {
+        "session": 4089075,
+        "memberPids": [
+          4089075,
+          4089713,
+          4089714
+        ],
+        "gpuWorkersMiB": {
+          "4089714": 6606
+        }
+      },
+      "sessionAfterStop": {
+        "session": 4089075,
+        "memberPids": [],
+        "gpuWorkersMiB": {}
+      },
+      "stop": {
+        "status": "stopped"
+      },
+      "artifacts": [
+        {
+          "status": "inference_verified",
+          "runId": "a58a2f06-7c9c-44d7-9339-66d696245898",
+          "startedAt": "2026-12-03T11:12:54.578835+00:00",
+          "modelId": "Qwen/Qwen3-ASR-0.6B",
+          "revision": "5eb144179a02acc5e5ba31e748d22b0cf3e303b0",
+          "revisionSource": "profile",
+          "profileSha256": "8dcfc5d26e8b09813e674f18ba714b50c483f65af4f28baad4a8110090ac8dff",
+          "elapsedSeconds": 0.334,
+          "media": {
+            "characters": 64
+          },
+          "creativeReview": "pending",
+          "request": {
+            "response_format": "json",
+            "temperature": 0,
+            "model": "Qwen/Qwen3-ASR-0.6B"
+          },
+          "transcript": "你好，这是一段在本地模型上生成的旁白。Hello, this is a locally generated narration.",
+          "textComparison": {
+            "referenceText": "你好，这是一段在本地模型上生成的旁白。Hello, this is a locally generated narration.",
+            "normalization": "NFKC_casefold_alphanumeric",
+            "referenceCharacters": 54,
+            "editDistance": 0,
+            "characterErrorRate": 0.0,
+            "exactMatch": true
+          },
+          "inputSha256": "1d67d127f6a15e08a3de64bae4762b5ce783ce1da4cf9ac6acf12d2bb7517e4a",
+          "rawResponseSha256": "6098f6c12390805d6f06e3507d570a96c41ebb4aadaa8778a892d5f11b35c802",
+          "file": "qwen3-asr-06b-output-transcript.json",
+          "fileSha256": "3a14df2218a6dcf0af715d786509d53ce4939fe3576b0495a1f54eb8ba7c8402"
+        },
+        {
+          "status": "inference_verified",
+          "runId": "f669d638-bb1d-4103-b667-777babe8fd27",
+          "startedAt": "2026-12-03T11:14:19.536781+00:00",
+          "modelId": "Qwen/Qwen3-ASR-0.6B",
+          "revision": "5eb144179a02acc5e5ba31e748d22b0cf3e303b0",
+          "revisionSource": "profile",
+          "profileSha256": "8dcfc5d26e8b09813e674f18ba714b50c483f65af4f28baad4a8110090ac8dff",
+          "elapsedSeconds": 0.27,
+          "media": {
+            "characters": 64
+          },
+          "creativeReview": "pending",
+          "request": {
+            "response_format": "json",
+            "temperature": 0,
+            "model": "Qwen/Qwen3-ASR-0.6B"
+          },
+          "transcript": "你好，这是一段在本地模型上生成的旁白。Hello, this is a locally generated narration.",
+          "textComparison": {
+            "referenceText": "你好，这是一段在本地模型上生成的旁白。Hello, this is a locally generated narration.",
+            "normalization": "NFKC_casefold_alphanumeric",
+            "referenceCharacters": 54,
+            "editDistance": 0,
+            "characterErrorRate": 0.0,
+            "exactMatch": true
+          },
+          "inputSha256": "1d67d127f6a15e08a3de64bae4762b5ce783ce1da4cf9ac6acf12d2bb7517e4a",
+          "rawResponseSha256": "6098f6c12390805d6f06e3507d570a96c41ebb4aadaa8778a892d5f11b35c802",
+          "file": "qwen3-asr-06b-restart-output-transcript.json",
+          "fileSha256": "3a14df2218a6dcf0af715d786509d53ce4939fe3576b0495a1f54eb8ba7c8402"
+        }
+      ]
+    },
+    "zimage-bf16": {
+      "plan": {
+        "status": "eligible",
+        "profileSha256": "b6cb5061d4642b381cdfd3f7f28a602041dfaee1f0a852abab341f64de8f086a",
+        "requiredDiskBytes": 5368709120,
+        "qualification": {
+          "status": "unvalidated",
+          "note": "Budgets are conservative preflight reservations, not measured minimum requirements."
+        }
+      },
+      "runtime": "vLLM and vLLM-Omni 0.32.0",
+      "sessionDuringInference": {
+        "session": 4092802,
+        "memberPids": [
+          4092802,
+          4093436
+        ],
+        "gpuWorkersMiB": {
+          "4092802": 21428
+        }
+      },
+      "sessionAfterStop": {
+        "session": 4092802,
+        "memberPids": [],
+        "gpuWorkersMiB": {}
+      },
+      "stop": {
+        "status": "stopped"
+      },
+      "artifacts": [
+        {
+          "status": "inference_verified",
+          "runId": "faa1646f-0158-45cd-88fb-963a4d1d46d1",
+          "startedAt": "2026-12-03T11:18:27.335936+00:00",
+          "modelId": "Tongyi-MAI/Z-Image-Turbo",
+          "revision": "f332072aa78be7aecdf3ee76d5c247082da564a6",
+          "revisionSource": "profile",
+          "profileSha256": "b6cb5061d4642b381cdfd3f7f28a602041dfaee1f0a852abab341f64de8f086a",
+          "elapsedSeconds": 2.332,
+          "artifactSha256": "e958fa87c56f062e301d676fa764065c1076be06ba7183ba88ef8aab9c2ebd71",
+          "media": {
+            "format": "PNG",
+            "width": 1344,
+            "height": 768
+          },
+          "creativeReview": "pending",
+          "request": {
+            "prompt": "A small red fishing boat leaving a quiet harbor at sunrise, lighthouse in the background, cinematic",
+            "size": "1344x768",
+            "num_inference_steps": 9,
+            "guidance_scale": 0,
+            "seed": 7,
+            "response_format": "b64_json",
+            "output_format": "png",
+            "model": "Tongyi-MAI/Z-Image-Turbo"
+          },
+          "file": "zimage-bf16-output.png",
+          "fileSha256": "e958fa87c56f062e301d676fa764065c1076be06ba7183ba88ef8aab9c2ebd71"
+        }
+      ]
+    }
+  },
+  "recovery": {
+    "stop-pending": {
+      "exitCode": 1,
+      "output": {
+        "status": "failed",
+        "code": "shutdown_pending",
+        "pid": 4089075,
+        "remainingPids": [
+          4089075,
+          4089713,
+          4089714
+        ]
+      }
+    },
+    "status-pending": {
+      "exitCode": 0,
+      "output": {
+        "status": "shutdown_pending",
+        "scope": "model_service",
+        "pid": 4089075,
+        "remainingPids": [
+          4089075,
+          4089713,
+          4089714
+        ]
+      }
+    },
+    "start-blocked": {
+      "exitCode": 1,
+      "output": {
+        "status": "failed",
+        "code": "shutdown_pending",
+        "pid": 4089075,
+        "remainingPids": [
+          4089075,
+          4089713,
+          4089714
+        ]
+      }
+    },
+    "verify-blocked": {
+      "exitCode": 1,
+      "output": {
+        "status": "failed",
+        "code": "shutdown_pending",
+        "pid": 4089075,
+        "remainingPids": [
+          4089075,
+          4089713,
+          4089714
+        ]
+      }
+    },
+    "pending-gpu": {
+      "session": 4089075,
+      "memberPids": [
+        4089075,
+        4089713,
+        4089714
+      ],
+      "gpuWorkersMiB": {
+        "4089714": 6694
+      }
+    },
+    "restart-running": {
+      "session": 4090908,
+      "memberPids": [
+        4090908,
+        4091620,
+        4091621
+      ],
+      "gpuWorkersMiB": {
+        "4091621": 6694
+      }
+    },
+    "restart-drained": {
+      "session": 4090908,
+      "memberPids": [],
+      "gpuWorkersMiB": {}
+    },
+    "restart-stop": {
+      "exitCode": 0,
+      "output": {
+        "status": "stopped"
+      }
+    },
+    "start": {
+      "exitCode": 0,
+      "output": {
+        "pid": 4089075,
+        "url": "http://127.0.0.1:19093/v1",
+        "status": "ready",
+        "modelId": "Qwen/Qwen3-ASR-0.6B",
+        "profileSha256": "8dcfc5d26e8b09813e674f18ba714b50c483f65af4f28baad4a8110090ac8dff"
+      }
+    },
+    "restart": {
+      "exitCode": 0,
+      "output": {
+        "pid": 4090908,
+        "url": "http://127.0.0.1:19093/v1",
+        "status": "ready",
+        "modelId": "Qwen/Qwen3-ASR-0.6B",
+        "profileSha256": "8dcfc5d26e8b09813e674f18ba714b50c483f65af4f28baad4a8110090ac8dff"
+      }
+    }
+  },
+  "hardware": {
+    "name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "computeCapability": "12.0",
+    "driver": "580.119.02",
+    "totalMiB": 97887
+  },
+  "host": {
+    "system": "Linux",
+    "architecture": "x86_64",
+    "python": "3.12.7"
+  },
+  "application": {
+    "assets": [
+      {
+        "kind": "image",
+        "name": "Z-Image-Turbo.png",
+        "id": "7efc5cee-6a3e-537d-a635-efe6de2c3845",
+        "item": "ef5fbdaa-4086-4fbd-bee9-baad12df2620",
+        "filename": "zimage-bf16-output.png",
+        "sha256": "e958fa87c56f062e301d676fa764065c1076be06ba7183ba88ef8aab9c2ebd71"
+      },
+      {
+        "kind": "audio",
+        "name": "Qwen3-TTS narration.mp3",
+        "id": "4f9fd869-780c-563d-825f-3e819a5d3336",
+        "item": "af024d12-2a4c-4ecd-a1f4-c02be0061c39",
+        "filename": "qwen3-tts-06b-output.mp3",
+        "sha256": "1d67d127f6a15e08a3de64bae4762b5ce783ce1da4cf9ac6acf12d2bb7517e4a"
+      },
+      {
+        "kind": "text",
+        "name": "Qwen3-ASR transcript.md",
+        "id": "e73867a0-d142-56ad-834c-6f2df556dd6e",
+        "item": "a9b10252-66c9-4a7b-bd4e-0300691c1d47",
+        "text": "你好，这是一段在本地模型上生成的旁白。Hello, this is a locally generated narration."
+      }
+    ],
+    "applicationRestarted": true,
+    "browserReloadVerified": true,
+    "reopened.png": "d57795c72d4fd2bdb19a057eb1d1834469b48f19c43095c28484de72603ad983",
+    "application-reopen.mp4": "a6f54883657c1d5f053c8137bc5c23c9c8b7cac8fa6cf334c0558fb319eae2bc"
+  }
+}

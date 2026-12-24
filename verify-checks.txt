@@ -1,0 +1,26 @@
+OpenDirector   aa6ac4c933f97a0218b98a03390985cc9ebc4a02
+Base           3eee96725c9c8c63361c933fa1c54d0f972cb8a0
+Wheel SHA-256  60a20041c3bdb661b758ab3c3b617edada92290b7d32ae88c8cf3288b4ebc923
+Python 3.12.13 / Ubuntu 22.04 / NVIDIA RTX A6000 / driver 620.73.04
+
+python -m pytest -q tests/python/core/test_cli.py tests/python/providers/test_speech_transcription.py tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py
+198 passed, 1 warning in 142.34s (0:02:22)
+
+New checks run on the base
+FAILED tests/python/core/test_cli.py::test_model_verify_runs_a_pinned_transcription_without_publishing[True]
+FAILED tests/python/core/test_cli.py::test_model_verify_runs_a_pinned_transcription_without_publishing[False]
+
+python -m pre_commit run --from-ref 3eee96725c9c8c63361c933fa1c54d0f972cb8a0 --to-ref HEAD
+check yaml...........................................(no files to check)Skipped
+check json...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+debug statements (python)................................................Passed
+fix end of files.........................................................Passed
+mixed line ending........................................................Passed
+trim trailing whitespace.................................................Passed
+Lint GitHub Actions workflow files...................(no files to check)Skipped
+
+i18n: 5257 keys, 0 problem(s), 169 Chinese source lines (baseline 170)
+Successfully built opendirector-0.1.10-py3-none-linux_x86_64.whl

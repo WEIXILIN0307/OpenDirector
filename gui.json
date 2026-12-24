@@ -1,0 +1,12 @@
+{
+  "id": "1f0fd95a-ab48-4e86-add8-c3b9bc2c6507",
+  "recipeId": "qwen3-asr-0.6b-cuda",
+  "configId": "e3eaebf3-ccfe-5209-9086-ca055001f745",
+  "state": "ready",
+  "errorCode": null,
+  "progress": null,
+  "installed": true,
+  "revision": "5eb144179a02acc5e5ba31e748d22b0cf3e303b0",
+  "totalBytes": 1880619678,
+  "accelerated": null
+}

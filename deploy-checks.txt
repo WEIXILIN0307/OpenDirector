@@ -1,0 +1,26 @@
+OpenDirector   944af5c3258e7a8f825ad6ef2e4c091bc17027a9
+Base           3eee96725c9c8c63361c933fa1c54d0f972cb8a0
+Wheel SHA-256  1c6cc3b80c702f4b38b0c703fcef3602c27f68587059d7dcf4c51124273848bc
+Python 3.12.13 / Ubuntu 22.04 / NVIDIA RTX A6000 / driver 620.73.04
+
+python -m pytest -q tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py tests/python/providers/test_local_model_cache.py tests/python/core/test_cli.py
+207 passed, 1 warning in 147.30s (0:02:27)
+
+New checks run on the base
+FAILED tests/python/providers/test_local_models.py::test_deploy_cli_shares_progress_cancellation_and_recovery_with_settings
+FAILED tests/python/providers/test_local_models.py::test_cli_passes_only_explicit_license_consent_and_preserves_stage_fields
+
+python -m pre_commit run --from-ref 3eee96725c9c8c63361c933fa1c54d0f972cb8a0 --to-ref HEAD
+check yaml...........................................(no files to check)Skipped
+check json...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+debug statements (python)................................................Passed
+fix end of files.........................................................Passed
+mixed line ending........................................................Passed
+trim trailing whitespace.................................................Passed
+Lint GitHub Actions workflow files...................(no files to check)Skipped
+
+i18n: 5257 keys, 0 problem(s), 169 Chinese source lines (baseline 170)
+Successfully built opendirector-0.1.10-py3-none-linux_x86_64.whl

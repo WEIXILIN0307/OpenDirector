@@ -1,0 +1,28 @@
+OpenDirector   6f2474575e7a2b21e542cf89716ef379832ddeb1
+Base           3eee96725c9c8c63361c933fa1c54d0f972cb8a0
+Wheel SHA-256  3155044f05dcdfd9100a39f3b672fde0d7a98c0c7a1ec94b66259a068ef2078e
+Python 3.12.13 / Ubuntu 22.04 / NVIDIA RTX A6000 / driver 620.73.04
+
+python -m pytest -q tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py tests/python/providers/test_local_model_cache.py tests/python/core/test_cli.py
+209 passed, 1 warning in 141.56s (0:02:21)
+
+New checks run on the base
+FAILED tests/python/providers/test_local_models.py::test_cuda_preflight_explains_the_manager_device_decision[None-no_visible_gpu]
+FAILED tests/python/providers/test_local_models.py::test_cuda_preflight_explains_the_manager_device_decision[16384-insufficient_vram]
+FAILED tests/python/providers/test_local_models.py::test_cuda_preflight_explains_the_manager_device_decision[24576-None]
+FAILED tests/python/providers/test_capability_acceptance.py::test_model_preflight_and_status_only_read_the_running_manager
+
+python -m pre_commit run --from-ref 3eee96725c9c8c63361c933fa1c54d0f972cb8a0 --to-ref HEAD
+check yaml...........................................(no files to check)Skipped
+check json...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+debug statements (python)................................................Passed
+fix end of files.........................................................Passed
+mixed line ending........................................................Passed
+trim trailing whitespace.................................................Passed
+Lint GitHub Actions workflow files...................(no files to check)Skipped
+
+i18n: 5257 keys, 0 problem(s), 169 Chinese source lines (baseline 170)
+Successfully built opendirector-0.1.10-py3-none-linux_x86_64.whl

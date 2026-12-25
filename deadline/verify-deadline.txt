@@ -1,42 +1,45 @@
-OpenDirector PR #1353. Verification after F1
-Head 4837eb94ed27e4cf6bf0028334db30163cdb45bc
-Head tree 128afe4d2b378fb74bde973770904b97979e0cfe
-Comparison head 38f0c79e1fa857fdf41238470b00048b672a9f73
-Wheel SHA-256 e1f944e94bec916a4d7d254b82bbd54add40ac246a91a9989374a6f74b61ad6b
-Ubuntu 22.04, Python 3.12.13, RTX A6000, driver 620.73.04
+OpenDirector PR #1353. Deadline and transport error recovery
+Head 717f3c6bf65ffca377b63d872cb2594748ec1ada
+Tree a831e2038e5dae2ea429d2eb98b413d297f5407e
+Previous head 38f0c79e1fa857fdf41238470b00048b672a9f73
+Wheel SHA-256 c039196f62c4bb0eec164624020b5b8d954ce799da49e46fa0602ddce80039a2
+Installed and committed cli.py SHA-256 ae65d8f0f3d6e3dcbeb74b5ea40901f0d6a3584a4030cfdb6b9f2e083373ea9a
+Ubuntu 22.04, Python 3.12.13, RTX A6000, driver 620.73.04. All runs were local.
 
 python -m pytest -q --tb=short tests/python/core/test_cli.py -k model_verify
-Old head with the new tests
+Previous head with the revised tests
 FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[sleep-False]
 FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[sleep-True]
 FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[poll-False]
 FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[poll-True]
 FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[late-response-False]
 FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[late-response-True]
-6 failed, 6 passed, 68 deselected, 1 warning in 6.05s
-
-New head
-12 passed, 68 deselected, 1 warning in 4.15s
+FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[early-error-False]
+FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[early-error-True]
+FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[disconnect-False]
+FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[disconnect-True]
+FAILED tests/python/core/test_cli.py::test_model_verify_preserves_failed_agent_task_receipts[True]
+11 failed, 3 passed, 68 deselected, 1 warning in 5.84s
+Final head
+14 passed, 68 deselected, 1 warning in 4.93s
 
 python -m pytest -q -rs tests/python/core/test_cli.py tests/python/providers/test_speech_transcription.py tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py
-New head, Ubuntu
-208 passed, 1 warning in 145.67s (0:02:25)
-New head, macOS 26.5.2, Apple Silicon, Python 3.12.12
-208 passed, 1 warning in 234.37s (0:03:54)
-The first Mac run inherited HF_HUB_OFFLINE=1, which conflicts with the mock download test.
-With it unset, test_cuda_empty_host_retry_start_and_registration exceeded its five-second wait in resolving_files once.
-It passed in isolation (4.99s) and on a full serial rerun. The warnings are the existing Starlette TestClient deprecation.
+Head, HF_ENDPOINT=https://huggingface.co to avoid external mirror probes in simulated downloads
+Linux: 210 passed, 1 warning in 138.16s (0:02:18)
+Apple Silicon, macOS 26.5.2, Python 3.12.12: 210 passed, 1 warning in 234.23s (0:03:54)
 
-Linux merge with main 543f0972c6adfec6f99c70a525d1235a88d90521
-Tree 4b5913b9d6045f1469fb8d8fe35b098924762864
-SKIPPED [1] tests/python/providers/test_local_models.py:1662: Windows junction regression
-213 passed, 1 skipped, 1 warning in 147.92s (0:02:27)
-Linux merge with main 9606724695bd683cd4bfac3db160d770daa820bd
-Tree d78a2603588850771e2e764f077e00d335e83440
-SKIPPED [1] tests/python/providers/test_local_models.py:1662: Windows junction regression
-213 passed, 1 skipped, 1 warning in 148.84s (0:02:28)
+Head on Linux with default source selection
+210 passed, 1 warning in 143.03s (0:02:23)
 
-python -m pre_commit run --from-ref 543f0972c6adfec6f99c70a525d1235a88d90521 --to-ref HEAD
+Linux integration with main 9606724695bd683cd4bfac3db160d770daa820bd using default source selection
+Tree 6f6e2132a073649a73ca2ac9b6019547a756df5a
+SKIPPED [1] tests/python/providers/test_local_models.py:1662: Windows junction regression
+215 passed, 1 skipped, 1 warning in 151.65s (0:02:31)
+The warning is an existing Starlette TestClient deprecation.
+The simulated CUDA install test previously exceeded its five-second wait in resolving_files during development.
+It does real source selection before the fake download. No fixture, global settings or wait threshold were changed for that test.
+
+python -m pre_commit run --from-ref 9606724695bd683cd4bfac3db160d770daa820bd --to-ref HEAD
 check yaml...........................................(no files to check)Skipped
 check json...........................................(no files to check)Skipped
 check toml...........................................(no files to check)Skipped
@@ -51,8 +54,8 @@ npm run check:i18n
 i18n: 5257 keys, 0 problem(s), 169 Chinese source lines (baseline 170)
 python -m build --wheel --no-isolation
 Successfully built opendirector-0.1.10-py3-none-linux_x86_64.whl
-Installed the Linux wheel into a new Python 3.12.13 virtual environment with pinned dependencies.
-uv pip check verified 49 packages. The installed cli.py matched the head source byte for byte.
+Installed the wheel in a fresh virtual environment with pinned dependencies.
+uv pip check verified 49 packages.
 
 Loopback regression on Linux. Run python timeout_probe.py with the corresponding CLI on the import path.
 The HTTP and Agent TCP servers are protocol fixtures. They do not perform inference or contact an Agent service.
@@ -64,32 +67,24 @@ error: the first poll receives an ordinary service error before the deadline.
 Each GET is a read. All pending receipts were checked against the original task ID.
 
 Before (source)
-HTTP sleep FAIL seconds_from_submit=2.208 actions=inventory,submit,get,get status=failed exit=1 error=SystemExit
-Agent TCP sleep FAIL seconds_from_submit=2.202 actions=inventory,submit,get,get status=failed exit=1 error=SystemExit
-HTTP stall FAIL seconds_from_submit=1.706 actions=inventory,submit,get status=failed exit=1 error=SystemExit
-Agent TCP stall FAIL seconds_from_submit=1.702 actions=inventory,submit,get status=failed exit=1 error=SystemExit
-HTTP trickle FAIL seconds_from_submit=1.350 actions=inventory,submit,get status=failed exit=1 error=SystemExit
-Agent TCP trickle FAIL seconds_from_submit=1.343 actions=inventory,submit,get status=failed exit=1 error=SystemExit
-HTTP error PASS seconds_from_submit=0.506 actions=inventory,submit,get status=None exit=1 error=ProjectError
-Agent TCP error PASS seconds_from_submit=0.502 actions=inventory,submit,get status=None exit=1 error=ProjectError
-After (source)
-HTTP sleep PASS seconds_from_submit=1.013 actions=inventory,submit,get status=running exit=1 error=SystemExit
-Agent TCP sleep PASS seconds_from_submit=1.001 actions=inventory,submit,get status=running exit=1 error=SystemExit
-HTTP stall PASS seconds_from_submit=1.004 actions=inventory,submit,get status=queued exit=1 error=SystemExit
-Agent TCP stall PASS seconds_from_submit=1.001 actions=inventory,submit,get status=queued exit=1 error=SystemExit
-HTTP trickle PASS seconds_from_submit=1.004 actions=inventory,submit,get status=queued exit=1 error=SystemExit
-Agent TCP trickle PASS seconds_from_submit=1.000 actions=inventory,submit,get status=queued exit=1 error=SystemExit
-HTTP error PASS seconds_from_submit=0.509 actions=inventory,submit,get status=None exit=1 error=ProjectError
-Agent TCP error PASS seconds_from_submit=0.502 actions=inventory,submit,get status=None exit=1 error=ProjectError
+HTTP sleep FAIL seconds_from_submit=2.207 actions=inventory,submit,get,get status=failed exit=1 pollError=None
+Agent TCP sleep FAIL seconds_from_submit=2.202 actions=inventory,submit,get,get status=failed exit=1 pollError=None
+HTTP stall FAIL seconds_from_submit=1.706 actions=inventory,submit,get status=failed exit=1 pollError=None
+Agent TCP stall FAIL seconds_from_submit=1.702 actions=inventory,submit,get status=failed exit=1 pollError=None
+HTTP trickle FAIL seconds_from_submit=1.348 actions=inventory,submit,get status=failed exit=1 pollError=None
+Agent TCP trickle FAIL seconds_from_submit=1.343 actions=inventory,submit,get status=failed exit=1 pollError=None
+HTTP error FAIL seconds_from_submit=0.505 actions=inventory,submit,get status=None exit=1 pollError=None
+Agent TCP error FAIL seconds_from_submit=0.502 actions=inventory,submit,get status=None exit=1 pollError=None
+
 After (installed wheel)
-HTTP sleep PASS seconds_from_submit=1.004 actions=inventory,submit,get status=running exit=1 error=SystemExit
-Agent TCP sleep PASS seconds_from_submit=1.001 actions=inventory,submit,get status=running exit=1 error=SystemExit
-HTTP stall PASS seconds_from_submit=1.005 actions=inventory,submit,get status=queued exit=1 error=SystemExit
-Agent TCP stall PASS seconds_from_submit=1.001 actions=inventory,submit,get status=queued exit=1 error=SystemExit
-HTTP trickle PASS seconds_from_submit=1.004 actions=inventory,submit,get status=queued exit=1 error=SystemExit
-Agent TCP trickle PASS seconds_from_submit=1.001 actions=inventory,submit,get status=queued exit=1 error=SystemExit
-HTTP error PASS seconds_from_submit=0.508 actions=inventory,submit,get status=None exit=1 error=ProjectError
-Agent TCP error PASS seconds_from_submit=0.561 actions=inventory,submit,get status=None exit=1 error=ProjectError
+HTTP sleep PASS seconds_from_submit=1.003 actions=inventory,submit,get status=running exit=1 pollError=None
+Agent TCP sleep PASS seconds_from_submit=1.000 actions=inventory,submit,get status=running exit=1 pollError=None
+HTTP stall PASS seconds_from_submit=1.010 actions=inventory,submit,get status=queued exit=1 pollError=None
+Agent TCP stall PASS seconds_from_submit=1.001 actions=inventory,submit,get status=queued exit=1 pollError=None
+HTTP trickle PASS seconds_from_submit=1.004 actions=inventory,submit,get status=queued exit=1 pollError=None
+Agent TCP trickle PASS seconds_from_submit=1.001 actions=inventory,submit,get status=queued exit=1 pollError=None
+HTTP error PASS seconds_from_submit=0.505 actions=inventory,submit,get status=queued exit=1 pollError=unavailable
+Agent TCP error PASS seconds_from_submit=0.502 actions=inventory,submit,get status=queued exit=1 pollError=unavailable
 
 Real ASR on the same installed wheel, CLI and server
 A cached Qwen/Qwen3-ASR-0.6B deployment was started with model local --action start.

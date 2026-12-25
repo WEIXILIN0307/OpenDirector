@@ -96,10 +96,10 @@ def check(live, scenario):
     wanted='running' if scenario=='sleep' else 'queued'
     good=actions==['inventory','submit','get'] and result.exit_code==1
     if scenario=='error':
-        good=good and not output and type(result.exception).__name__=='ProjectError'
+        good=good and elapsed<1 and output.get('status')=='queued' and output.get('taskId')==operation and output.get('pollError')=='unavailable' and 'gateway unavailable' not in result.output
     else:
-        good=good and .94<=elapsed<=1.35 and output.get('status')==wanted and output.get('taskId')==operation and not output.get('outputs')
-    print('Agent TCP' if live else 'HTTP',scenario,'PASS' if good else 'FAIL', 'seconds_from_submit=%.3f'%elapsed, 'actions='+','.join(actions),'status='+str(output.get('status')), 'exit='+str(result.exit_code),'error='+type(result.exception).__name__,flush=True)
+        good=good and .94<=elapsed<=1.35 and output.get('status')==wanted and output.get('taskId')==operation and not output.get('outputs') and 'pollError' not in output
+    print('Agent TCP' if live else 'HTTP',scenario,'PASS' if good else 'FAIL', 'seconds_from_submit=%.3f'%elapsed, 'actions='+','.join(actions),'status='+str(output.get('status')), 'exit='+str(result.exit_code),'pollError='+str(output.get('pollError')),flush=True)
     if not started:
         print(str(result.exception)[:150])
     return good

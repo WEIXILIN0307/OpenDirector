@@ -1,0 +1,30 @@
+Integration runs on Ubuntu 22.04, Python 3.12.13, RTX A6000. Target main 99c49e3fec2ffec4317b0f13320cd0129d0aefa5.
+Each test ran in an isolated working tree containing the corresponding PR merged with this target.
+The tree ID identifies the complete tested source snapshot. All are local runs. The GitHub workflow checks are separate.
+
+#1351  Preflight and status
+Head ba659c241559b85fe23060159a0a4d51cf4fca99
+Tree 13f88ec8f1715e212909f2a75a27dca2de0af673
+See inspect-checks.txt for the A6000 and Apple Silicon checks.
+
+#1352  Deployment
+Head a514cb76ceaf05eb8a14a92087751793e0806d4b
+Tree 6be0a7d760207af9d89046f247eb6fd2fb075512
+python -m pytest -q tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py tests/python/providers/test_local_model_cache.py tests/python/core/test_cli.py tests/python/providers/test_comfy_shared.py tests/python/providers/test_local_runtime_install.py
+253 passed, 1 skipped, 1 warning in 197.78s (0:03:17)
+
+#1353  Verify
+Head 38f0c79e1fa857fdf41238470b00048b672a9f73
+Tree 25add55b7a7a52aa3fb38eef10a1f1236b202b2e
+python -m pytest -q tests/python/core/test_cli.py tests/python/providers/test_speech_transcription.py tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py
+1 failed, 203 passed, 1 skipped, 1 warning in 151.60s (0:02:31)
+The existing test_cuda_empty_host_retry_start_and_registration exceeded its five-second wait during resolving_files.
+python -m pytest -q tests/python/providers/test_local_models.py::test_cuda_empty_host_retry_start_and_registration -rs
+1 passed, 1 warning in 4.87s
+python -m pytest -q -rs tests/python/core/test_cli.py tests/python/providers/test_speech_transcription.py tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py
+=========================== short test summary info ============================
+SKIPPED [1] tests/python/providers/test_local_models.py:1662: Windows junction regression
+204 passed, 1 skipped, 1 warning in 143.94s (0:02:23)
+
+The Windows junction test is skipped on Linux. Warnings refer to the existing Starlette TestClient deprecation.
+The deployment and transcription recordings and wheel checks remain tied to their unchanged original PR heads.

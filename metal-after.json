@@ -63,7 +63,7 @@
       0
     ]
   },
-  "sha": "2bab0beaf4d5d5ddbfb8a866464a48587b80856f",
+  "sha": "ba659c241559b85fe23060159a0a4d51cf4fca99",
   "platform": "macOS 26.5.2",
   "arch": "arm64",
   "python": "3.12.12",
@@ -91,6 +91,8 @@
       "id": "omni-metal-035-main-bd7b9d8-uv-3",
       "state": "not_installed",
       "shared": true,
+      "progress": null,
+      "error": null,
       "python": "3.12",
       "uvVersion": "0.11.16",
       "versions": {

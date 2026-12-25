@@ -1,31 +1,35 @@
-OpenDirector   2bab0beaf4d5d5ddbfb8a866464a48587b80856f
-Base           3eee96725c9c8c63361c933fa1c54d0f972cb8a0
-Wheel SHA-256  bfeeb67a039208137f047a891127a6202454d30a7b3e3ac22d1da8d9614ab4de
+OpenDirector   ba659c241559b85fe23060159a0a4d51cf4fca99
+Base           99c49e3fec2ffec4317b0f13320cd0129d0aefa5
+Tree           13f88ec8f1715e212909f2a75a27dca2de0af673
+Wheel SHA-256  365741366c0ef4cc3e933672a30134201e547c468eac248b7dde3b6e6dec8075
 Python 3.12.13 / Ubuntu 22.04 / NVIDIA RTX A6000 / driver 620.73.04
 
-Review regressions
-On 6f2474575e7a2b21e542cf89716ef379832ddeb1 preflight omitted the default requirement on all seven Metal recipes.
-On ec2a8c1bfc57dee9d0d9e4928d012db1f2027e41 the uncached Turbo LoRA case failed with 27229060886 != 27823694518.
+Regression checks
+Before the platform fix at 6f247457 preflight omitted seven Metal requirements.
+At ec2a8c1b the uncached Turbo LoRA case failed with 27229060886 != 27823694518.
+Merging the new runtime metadata without filtering exposed runtime.directory to both commands.
+The extended test_model_preflight_and_status_only_read_the_running_manager failed before the CLI fix.
 python -m pytest -q tests/python/providers/test_capability_acceptance.py -k preflight
-3 passed, 16 deselected, 1 warning in 0.80s
+3 passed, 16 deselected, 1 warning in 0.78s
 
-python -m pytest -q tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py tests/python/providers/test_local_model_cache.py tests/python/core/test_cli.py
-Linux, final head
-211 passed, 1 warning in 148.91s (0:02:28)
+python -m pytest -q -rs tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py tests/python/providers/test_local_model_cache.py tests/python/core/test_cli.py tests/python/providers/test_local_hardware.py tests/python/providers/test_local_runtime_install.py
+Linux
+SKIPPED [1] tests/python/providers/test_local_models.py:1662: Windows junction regression
+SKIPPED [1] tests/python/providers/test_local_hardware.py:483: Uses a mounted macOS APFS disk image
+269 passed, 2 skipped, 1 warning in 152.28s (0:02:32)
+Apple Silicon / macOS 26.5.2 / Python 3.12.12, same modules
+270 passed, 1 skipped, 1 warning in 293.68s (0:04:53)
+The Windows junction test is skipped on both platforms. The APFS check ran on macOS.
+Both warnings refer to the Starlette TestClient deprecation.
 
-Apple Silicon / macOS 26.5.2 / Python 3.12.12, same head and same four modules
-The restricted sandbox denied local sockets (25 failed, 186 passed). Rerun with local socket access
-211 passed, 1 warning in 260.92s (0:04:20)
-The warning is the existing Starlette TestClient deprecation.
-An earlier Linux run at ec2a8c1bfc57dee9d0d9e4928d012db1f2027e41 timed out in test_cuda_empty_host_retry_start_and_registration while running the two branches concurrently. It passed in isolation and in both subsequent full runs of these modules.
-
-Metal CLI vs Settings, actual API and source CLI on macOS
+Metal CLI vs Settings, isolated HTTP server and source CLI on macOS
 downloadBytes, included adapterBytes: [('moss-image-sft', [27229060886, 0]), ('moss-image-base', [27229010543, 0])] deltas {'moss-image-sft': 594633632, 'moss-image-base': 594633632}
 before 6f2474575e7a2b21e542cf89716ef379832ddeb1 7 0 {None} unchanged True
+Runtime API directory present. Both CLI results omit it and preserve progress and error: True
 downloadBytes, included adapterBytes: [('moss-image-sft', [27823694518, 594633632]), ('moss-image-base', [27823644175, 594633632])] deltas {}
-after 2bab0beaf4d5d5ddbfb8a866464a48587b80856f 7 7 {'macOS 15+ · Apple Silicon · Python 3.12'} unchanged True
+after ba659c241559b85fe23060159a0a4d51cf4fca99 7 7 {'macOS 15+ · Apple Silicon · Python 3.12'} unchanged True
 
-python -m pre_commit run --from-ref 3eee96725c9c8c63361c933fa1c54d0f972cb8a0 --to-ref HEAD
+python -m pre_commit run --from-ref 99c49e3fec2ffec4317b0f13320cd0129d0aefa5 --to-ref HEAD
 check yaml...........................................(no files to check)Skipped
 check json...........................................(no files to check)Skipped
 check toml...........................................(no files to check)Skipped
@@ -38,13 +42,16 @@ trim trailing whitespace.................................................Passed
 Lint GitHub Actions workflow files...................(no files to check)Skipped
 
 npm run check:i18n
-i18n: 5257 keys, 0 problem(s), 169 Chinese source lines (baseline 170)
+i18n: 5289 keys, 0 problem(s), 169 Chinese source lines (baseline 170)
 python -m build --wheel --no-isolation
 Successfully built opendirector-0.1.10-py3-none-linux_x86_64.whl
-An offline install with uv 0.11.16 could not locate annotated-doc. The host uv 0.7.8 cache supplied the locked dependencies offline. uv pip check passed on 58 packages in an isolated environment.
+Installed wheel in an isolated environment outside the checkout with offline locked dependencies.
+uv pip check passed for 58 packages.
+
 opendirector model status --json
 opendirector model preflight --recipe qwen3-asr-0.6b-cuda --json
 opendirector model status --json
-Identical status before and after with only manager.lock in the runtime root.
+Identical status before and after. Runtime file listing unchanged and no deployments.
+runtime-api.json records field presence only. Both CLI outputs omit directory while retaining progress and error.
 opendirector model preflight --recipe unknown
-Nonzero exit, recipe rejected.
+Rejected with nonzero exit.

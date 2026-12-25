@@ -1,0 +1,13 @@
+{
+  "runtime": {
+    "id": true,
+    "state": true,
+    "shared": true,
+    "progress": true,
+    "error": true,
+    "directory": true,
+    "python": true,
+    "uvVersion": true,
+    "versions": true
+  }
+}

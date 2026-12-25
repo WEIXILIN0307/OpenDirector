@@ -1,4 +1,68 @@
 {
+  "sizeFields": [
+    "downloadBytes",
+    "adapterBytes"
+  ],
+  "cliBytes": {
+    "moss-image-sft": [
+      27229060886,
+      0
+    ],
+    "moss-image-base": [
+      27229010543,
+      0
+    ],
+    "moss-tts-nano": [
+      325944791,
+      0
+    ],
+    "moss-transcribe-diarize": [
+      1833165385,
+      0
+    ],
+    "breeze-tts-2": [
+      7683635994,
+      0
+    ],
+    "qwen3-asr-0.6b": [
+      1880619678,
+      0
+    ],
+    "yue2-3b": [
+      7791954360,
+      0
+    ]
+  },
+  "settingsBytes": {
+    "moss-image-sft": [
+      27823694518,
+      594633632
+    ],
+    "moss-image-base": [
+      27823644175,
+      594633632
+    ],
+    "moss-tts-nano": [
+      325944791,
+      0
+    ],
+    "moss-transcribe-diarize": [
+      1833165385,
+      0
+    ],
+    "breeze-tts-2": [
+      7683635994,
+      0
+    ],
+    "qwen3-asr-0.6b": [
+      1880619678,
+      0
+    ],
+    "yue2-3b": [
+      7791954360,
+      0
+    ]
+  },
   "sha": "6f2474575e7a2b21e542cf89716ef379832ddeb1",
   "platform": "macOS 26.5.2",
   "arch": "arm64",

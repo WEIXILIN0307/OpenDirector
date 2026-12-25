@@ -1,26 +1,29 @@
-OpenDirector   ec2a8c1bfc57dee9d0d9e4928d012db1f2027e41
+OpenDirector   2bab0beaf4d5d5ddbfb8a866464a48587b80856f
 Base           3eee96725c9c8c63361c933fa1c54d0f972cb8a0
-Wheel SHA-256  880057d6f803afbee59292b0699a7611d897ee394393bad670dedb1a97d6266d
+Wheel SHA-256  bfeeb67a039208137f047a891127a6202454d30a7b3e3ac22d1da8d9614ab4de
 Python 3.12.13 / Ubuntu 22.04 / NVIDIA RTX A6000 / driver 620.73.04
 
-Review regression against 6f2474575e7a2b21e542cf89716ef379832ddeb1
-FAILED tests/python/providers/test_capability_acceptance.py::test_preflight_matches_settings_for_metal_recipes_without_requirements
+Review regressions
+On 6f2474575e7a2b21e542cf89716ef379832ddeb1 preflight omitted the default requirement on all seven Metal recipes.
+On ec2a8c1bfc57dee9d0d9e4928d012db1f2027e41 the uncached Turbo LoRA case failed with 27229060886 != 27823694518.
+python -m pytest -q tests/python/providers/test_capability_acceptance.py -k preflight
+3 passed, 16 deselected, 1 warning in 0.80s
 
 python -m pytest -q tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py tests/python/providers/test_local_model_cache.py tests/python/core/test_cli.py
-Parallel first pass (two suites and wheel builds)
-FAILED tests/python/providers/test_local_models.py::test_cuda_empty_host_retry_start_and_registration
-1 failed, 209 passed, 1 warning in 153.60s (0:02:33)
-Isolated retry
-1 passed, 1 warning in 3.66s
-Serial full run of the modules listed above
-210 passed, 1 warning in 139.24s (0:02:19)
+Linux, final head
+211 passed, 1 warning in 148.91s (0:02:28)
 
-Apple Silicon / macOS 26.5.2 / Python 3.12.12, same four modules
-210 passed, 1 warning in 254.82s (0:04:14)
+Apple Silicon / macOS 26.5.2 / Python 3.12.12, same head and same four modules
+The restricted sandbox denied local sockets (25 failed, 186 passed). Rerun with local socket access
+211 passed, 1 warning in 260.92s (0:04:20)
+The warning is the existing Starlette TestClient deprecation.
+An earlier Linux run at ec2a8c1bfc57dee9d0d9e4928d012db1f2027e41 timed out in test_cuda_empty_host_retry_start_and_registration while running the two branches concurrently. It passed in isolation and in both subsequent full runs of these modules.
+
 Metal CLI vs Settings, actual API and source CLI on macOS
+downloadBytes, included adapterBytes: [('moss-image-sft', [27229060886, 0]), ('moss-image-base', [27229010543, 0])] deltas {'moss-image-sft': 594633632, 'moss-image-base': 594633632}
 before 6f2474575e7a2b21e542cf89716ef379832ddeb1 7 0 {None} unchanged True
-after ec2a8c1bfc57dee9d0d9e4928d012db1f2027e41 7 7 {'macOS 15+ · Apple Silicon · Python 3.12'} unchanged True
-On Linux, installed the wheel with --offline using cached locked dependencies after a PyPI timeout.
+downloadBytes, included adapterBytes: [('moss-image-sft', [27823694518, 594633632]), ('moss-image-base', [27823644175, 594633632])] deltas {}
+after 2bab0beaf4d5d5ddbfb8a866464a48587b80856f 7 7 {'macOS 15+ · Apple Silicon · Python 3.12'} unchanged True
 
 python -m pre_commit run --from-ref 3eee96725c9c8c63361c933fa1c54d0f972cb8a0 --to-ref HEAD
 check yaml...........................................(no files to check)Skipped
@@ -38,3 +41,10 @@ npm run check:i18n
 i18n: 5257 keys, 0 problem(s), 169 Chinese source lines (baseline 170)
 python -m build --wheel --no-isolation
 Successfully built opendirector-0.1.10-py3-none-linux_x86_64.whl
+An offline install with uv 0.11.16 could not locate annotated-doc. The host uv 0.7.8 cache supplied the locked dependencies offline. uv pip check passed on 58 packages in an isolated environment.
+opendirector model status --json
+opendirector model preflight --recipe qwen3-asr-0.6b-cuda --json
+opendirector model status --json
+Identical status before and after with only manager.lock in the runtime root.
+opendirector model preflight --recipe unknown
+Nonzero exit, recipe rejected.

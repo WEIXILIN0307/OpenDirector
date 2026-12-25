@@ -1,10 +1,10 @@
-OpenDirector PR #1353. Deadline and transport error recovery
-Head 717f3c6bf65ffca377b63d872cb2594748ec1ada
-Tree a831e2038e5dae2ea429d2eb98b413d297f5407e
+OpenDirector PR #1353. Polling deadlines and recovery after transport errors
+Head 76f0678ea2d2dbda9e458028985dff71f1de5531
+Tree 80008d50e913030d54fd43d98baa331a9106b0a5
 Previous head 38f0c79e1fa857fdf41238470b00048b672a9f73
-Wheel SHA-256 c039196f62c4bb0eec164624020b5b8d954ce799da49e46fa0602ddce80039a2
-Installed and committed cli.py SHA-256 ae65d8f0f3d6e3dcbeb74b5ea40901f0d6a3584a4030cfdb6b9f2e083373ea9a
-Ubuntu 22.04, Python 3.12.13, RTX A6000, driver 620.73.04. All runs were local.
+Wheel SHA-256 816c732c1decc53679f236a745a244cd411bcce5eab6f5279acf4f9429224a1a
+Installed and committed cli.py SHA-256 f7d97029f4da71e79f124cca2cbd12590a54b15294e353ba126813da79c2b760
+Ubuntu 22.04, Python 3.12.13, RTX A6000, driver 620.73.04. Local runs only.
 
 python -m pytest -q --tb=short tests/python/core/test_cli.py -k model_verify
 Previous head with the revised tests
@@ -18,26 +18,26 @@ FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps
 FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[early-error-True]
 FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[disconnect-False]
 FAILED tests/python/core/test_cli.py::test_model_verify_bounds_polling_and_keeps_the_last_task[disconnect-True]
+FAILED tests/python/core/test_cli.py::test_model_verify_emits_one_receipt_when_session_release_fails[offline]
+FAILED tests/python/core/test_cli.py::test_model_verify_emits_one_receipt_when_session_release_fails[stalled]
 FAILED tests/python/core/test_cli.py::test_model_verify_preserves_failed_agent_task_receipts[True]
-11 failed, 3 passed, 68 deselected, 1 warning in 5.84s
+13 failed, 3 passed, 68 deselected, 1 warning in 8.82s
 Final head
-14 passed, 68 deselected, 1 warning in 4.93s
+16 passed, 68 deselected, 1 warning in 5.60s
 
 python -m pytest -q -rs tests/python/core/test_cli.py tests/python/providers/test_speech_transcription.py tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py
-Head, HF_ENDPOINT=https://huggingface.co to avoid external mirror probes in simulated downloads
-Linux: 210 passed, 1 warning in 138.16s (0:02:18)
-Apple Silicon, macOS 26.5.2, Python 3.12.12: 210 passed, 1 warning in 234.23s (0:03:54)
-
-Head on Linux with default source selection
-210 passed, 1 warning in 143.03s (0:02:23)
+Head on Linux, default source selection
+212 passed, 1 warning in 146.82s (0:02:26)
+Head on Apple Silicon, macOS 26.5.2, Python 3.12.12, HF_ENDPOINT=https://huggingface.co to avoid mirror probes in simulated downloads
+212 passed, 1 warning in 235.69s (0:03:55)
 
 Linux integration with main 9606724695bd683cd4bfac3db160d770daa820bd using default source selection
-Tree 6f6e2132a073649a73ca2ac9b6019547a756df5a
+Tree 39d2d8fa87f5d5283c4cee41e80d95fcec37ee3e
 SKIPPED [1] tests/python/providers/test_local_models.py:1662: Windows junction regression
-215 passed, 1 skipped, 1 warning in 151.65s (0:02:31)
+217 passed, 1 skipped, 1 warning in 152.13s (0:02:32)
 The warning is an existing Starlette TestClient deprecation.
 The simulated CUDA install test previously exceeded its five-second wait in resolving_files during development.
-It does real source selection before the fake download. No fixture, global settings or wait threshold were changed for that test.
+It performs real source selection before the fake download. No fixture, global settings or wait threshold were changed for that test.
 
 python -m pre_commit run --from-ref 9606724695bd683cd4bfac3db160d770daa820bd --to-ref HEAD
 check yaml...........................................(no files to check)Skipped
@@ -58,33 +58,43 @@ Installed the wheel in a fresh virtual environment with pinned dependencies.
 uv pip check verified 49 packages.
 
 Loopback regression on Linux. Run python timeout_probe.py with the corresponding CLI on the import path.
-The HTTP and Agent TCP servers are protocol fixtures. They do not perform inference or contact an Agent service.
-Each invocation requests a one-second polling window. Time runs from receipt of the submission through CLI cleanup.
+The HTTP and Agent TCP fixtures do not perform inference or contact an Agent service.
+Each invocation uses cli.main and a one-second polling window. Time runs from receipt of the submission through CLI cleanup.
 sleep: a first poll takes 170 ms, leaving less than one interval. A second request would stall.
 stall: the server waits 1.2 seconds before replying to a poll.
 trickle: the reply arrives in fragments at 210 ms intervals, each faster than the idle read timeout.
 error: the first poll receives an ordinary service error before the deadline.
-Each GET is a read. All pending receipts were checked against the original task ID.
+offline: the poll and session DELETE both return HTTP 503.
+cleanup: the poll returns HTTP 503, then DELETE stalls for 1.2 seconds.
+Each GET is a read. Release is an owned-session DELETE. Each final stdout was parsed as a single JSON document and checked against the original task ID.
 
-Before (source)
-HTTP sleep FAIL seconds_from_submit=2.207 actions=inventory,submit,get,get status=failed exit=1 pollError=None
+Before (source, 38f0c79e1fa857fdf41238470b00048b672a9f73)
+HTTP sleep FAIL seconds_from_submit=2.207 actions=inventory,submit,get,get,release status=failed exit=1 pollError=None
 Agent TCP sleep FAIL seconds_from_submit=2.202 actions=inventory,submit,get,get status=failed exit=1 pollError=None
-HTTP stall FAIL seconds_from_submit=1.706 actions=inventory,submit,get status=failed exit=1 pollError=None
+HTTP stall FAIL seconds_from_submit=1.706 actions=inventory,submit,get,release status=failed exit=1 pollError=None
 Agent TCP stall FAIL seconds_from_submit=1.702 actions=inventory,submit,get status=failed exit=1 pollError=None
-HTTP trickle FAIL seconds_from_submit=1.348 actions=inventory,submit,get status=failed exit=1 pollError=None
+HTTP trickle FAIL seconds_from_submit=1.348 actions=inventory,submit,get,release status=failed exit=1 pollError=None
 Agent TCP trickle FAIL seconds_from_submit=1.343 actions=inventory,submit,get status=failed exit=1 pollError=None
-HTTP error FAIL seconds_from_submit=0.505 actions=inventory,submit,get status=None exit=1 pollError=None
-Agent TCP error FAIL seconds_from_submit=0.502 actions=inventory,submit,get status=None exit=1 pollError=None
+HTTP error FAIL seconds_from_submit=0.504 actions=inventory,submit,get,release status=None exit=1 pollError=None
+Agent TCP error FAIL seconds_from_submit=0.501 actions=inventory,submit,get status=None exit=1 pollError=None
+HTTP offline FAIL seconds_from_submit=0.505 actions=inventory,submit,get,release status=None exit=1 pollError=None
+HTTP cleanup FAIL seconds_from_submit=1.706 actions=inventory,submit,get,release status=None exit=1 pollError=None
 
-After (installed wheel)
-HTTP sleep PASS seconds_from_submit=1.003 actions=inventory,submit,get status=running exit=1 pollError=None
-Agent TCP sleep PASS seconds_from_submit=1.000 actions=inventory,submit,get status=running exit=1 pollError=None
-HTTP stall PASS seconds_from_submit=1.010 actions=inventory,submit,get status=queued exit=1 pollError=None
+Intermediate build before bounding session release (local wheel, 717f3c6bf65ffca377b63d872cb2594748ec1ada)
+HTTP offline FAIL seconds_from_submit=0.507 actions=inventory,submit,get,release status=invalid JSON exit=1 pollError=None
+HTTP cleanup FAIL seconds_from_submit=1.833 actions=inventory,submit,get,release status=queued exit=1 pollError=unavailable
+
+After (installed wheel, 76f0678ea2d2dbda9e458028985dff71f1de5531)
+HTTP sleep PASS seconds_from_submit=1.005 actions=inventory,submit,get,release status=running exit=1 pollError=None
+Agent TCP sleep PASS seconds_from_submit=1.001 actions=inventory,submit,get status=running exit=1 pollError=None
+HTTP stall PASS seconds_from_submit=1.003 actions=inventory,submit,get,release status=queued exit=1 pollError=None
 Agent TCP stall PASS seconds_from_submit=1.001 actions=inventory,submit,get status=queued exit=1 pollError=None
-HTTP trickle PASS seconds_from_submit=1.004 actions=inventory,submit,get status=queued exit=1 pollError=None
-Agent TCP trickle PASS seconds_from_submit=1.001 actions=inventory,submit,get status=queued exit=1 pollError=None
-HTTP error PASS seconds_from_submit=0.505 actions=inventory,submit,get status=queued exit=1 pollError=unavailable
+HTTP trickle PASS seconds_from_submit=1.004 actions=inventory,submit,get,release status=queued exit=1 pollError=None
+Agent TCP trickle PASS seconds_from_submit=1.003 actions=inventory,submit,get status=queued exit=1 pollError=None
+HTTP error PASS seconds_from_submit=0.507 actions=inventory,submit,get,release status=queued exit=1 pollError=unavailable
 Agent TCP error PASS seconds_from_submit=0.502 actions=inventory,submit,get status=queued exit=1 pollError=unavailable
+HTTP offline PASS seconds_from_submit=0.506 actions=inventory,submit,get,release status=queued exit=1 pollError=unavailable
+HTTP cleanup PASS seconds_from_submit=0.604 actions=inventory,submit,get,release status=queued exit=1 pollError=unavailable
 
 Real ASR on the same installed wheel, CLI and server
 A cached Qwen/Qwen3-ASR-0.6B deployment was started with model local --action start.

@@ -2,7 +2,9 @@
 import json, os, socketserver, threading, time, sys
 from uuid import uuid4
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typer.testing import CliRunner
+from contextlib import redirect_stdout
+from io import StringIO
+from unittest.mock import patch
 from opendirector import cli
 
 def check(live, scenario):
@@ -28,7 +30,7 @@ def check(live, scenario):
             if scenario == 'sleep' and actions.count('get') == 1:
                 time.sleep(.17)
                 return {**task, 'status':'running'}
-            if scenario == 'error':
+            if scenario in ('error', 'offline', 'cleanup'):
                 return None
             if scenario != 'trickle':
                 stop.wait(1.2)
@@ -60,7 +62,11 @@ def check(live, scenario):
                 assert json.loads(data)['id']==operation
                 self.reply(getdata('submit'))
         def do_DELETE(self):
-            self.reply({})
+            actions.append('release')
+            assert self.path == '/api/creation/sessions/' + self.headers['X-OpenDirector-Session']
+            if scenario == 'cleanup':
+                stop.wait(1.2)
+            self.reply(None if scenario == 'offline' else {})
         def reply(self, value, slow=False):
             data = json.dumps(value if value is not None else {'detail':'gateway unavailable'}).encode()
             self.send_response(503 if value is None else 200)
@@ -86,24 +92,32 @@ def check(live, scenario):
     env=dict(OPENDIRECTOR_AGENT_HOST='127.0.0.1' if live else '',OPENDIRECTOR_AGENT_PORT=str(port),OPENDIRECTOR_AGENT_SOCKET='',OPENDIRECTOR_SESSION='')
     args=['--url',f'http://127.0.0.1:{port}','--project',project,'model','verify','--deployment',deployment,'--asset-id',asset,'--operation-id',operation,'--timeout','1']
     try:
-        result=CliRunner().invoke(cli.app,args,env=env)
+        stream = StringIO()
+        with patch.dict(os.environ, env), patch.object(sys, 'argv', ['opendirector', *args]), redirect_stdout(stream):
+            try:
+                cli.main()
+            except SystemExit as e:
+                code=e.code
         elapsed=time.monotonic()-started[0] if started else 0
-        output=json.loads(result.output) if result.output.startswith('{') else {}
+        try:
+            output=json.loads(stream.getvalue())
+        except json.JSONDecodeError:
+            output={'status':'invalid JSON'}
     finally:
         stop.set()
         server.shutdown()
         server.server_close()
     wanted='running' if scenario=='sleep' else 'queued'
-    good=actions==['inventory','submit','get'] and result.exit_code==1
-    if scenario=='error':
-        good=good and elapsed<1 and output.get('status')=='queued' and output.get('taskId')==operation and output.get('pollError')=='unavailable' and 'gateway unavailable' not in result.output
+    good=actions==['inventory','submit','get']+([] if live else ['release']) and code==1
+    if scenario in ('error','offline','cleanup'):
+        good=good and elapsed<1 and output.get('status')=='queued' and output.get('taskId')==operation and output.get('pollError')=='unavailable' and 'gateway unavailable' not in stream.getvalue()
     else:
         good=good and .94<=elapsed<=1.35 and output.get('status')==wanted and output.get('taskId')==operation and not output.get('outputs') and 'pollError' not in output
-    print('Agent TCP' if live else 'HTTP',scenario,'PASS' if good else 'FAIL', 'seconds_from_submit=%.3f'%elapsed, 'actions='+','.join(actions),'status='+str(output.get('status')), 'exit='+str(result.exit_code),'pollError='+str(output.get('pollError')),flush=True)
+    print('Agent TCP' if live else 'HTTP',scenario,'PASS' if good else 'FAIL', 'seconds_from_submit=%.3f'%elapsed, 'actions='+','.join(actions),'status='+str(output.get('status')), 'exit='+str(code),'pollError='+str(output.get('pollError')),flush=True)
     if not started:
-        print(str(result.exception)[:150])
+        print('No submission')
     return good
 if __name__=='__main__':
-    cases=sys.argv[1:] or ['sleep','stall','trickle','error']
-    results=[check(live,s) for s in cases for live in (False,True)]
+    cases=sys.argv[1:] or ['sleep','stall','trickle','error','offline','cleanup']
+    results=[check(live,s) for s in cases for live in (False,True) if not (live and s in ('offline','cleanup'))]
     sys.exit(not all(results))

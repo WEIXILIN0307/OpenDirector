@@ -1,14 +1,20 @@
-OpenDirector   aa6ac4c933f97a0218b98a03390985cc9ebc4a02
+OpenDirector   38f0c79e1fa857fdf41238470b00048b672a9f73
 Base           3eee96725c9c8c63361c933fa1c54d0f972cb8a0
-Wheel SHA-256  60a20041c3bdb661b758ab3c3b617edada92290b7d32ae88c8cf3288b4ebc923
+Wheel SHA-256  b57a506bfc622b384b28cfaf619aec993e10e3376a34efc8a6e58f14ca49b970
 Python 3.12.13 / Ubuntu 22.04 / NVIDIA RTX A6000 / driver 620.73.04
 
 python -m pytest -q tests/python/core/test_cli.py tests/python/providers/test_speech_transcription.py tests/python/providers/test_local_models.py tests/python/providers/test_capability_acceptance.py
-198 passed, 1 warning in 142.34s (0:02:22)
+200 passed, 1 warning in 142.78s (0:02:22)
 
 New checks run on the base
 FAILED tests/python/core/test_cli.py::test_model_verify_runs_a_pinned_transcription_without_publishing[True]
 FAILED tests/python/core/test_cli.py::test_model_verify_runs_a_pinned_transcription_without_publishing[False]
+FAILED tests/python/core/test_cli.py::test_model_verify_preserves_failed_agent_task_receipts[False]
+FAILED tests/python/core/test_cli.py::test_model_verify_preserves_failed_agent_task_receipts[True]
+
+Agent transport regression at aa6ac4c9
+FAILED tests/python/core/test_cli.py::test_model_verify_preserves_failed_agent_task_receipts[False]
+FAILED tests/python/core/test_cli.py::test_model_verify_preserves_failed_agent_task_receipts[True]
 
 python -m pre_commit run --from-ref 3eee96725c9c8c63361c933fa1c54d0f972cb8a0 --to-ref HEAD
 check yaml...........................................(no files to check)Skipped

@@ -1,17 +1,17 @@
 {
-  "projectId": "3f52d212-7507-42ce-b630-d369a1893c56",
-  "taskId": "db2e938e-5482-4a67-b812-583b2cb85d83",
+  "projectId": "ae168ae5-7d01-4ad4-87fd-fb1a3d37b4f7",
+  "taskId": "6d725ddc-0cf2-4a97-aca0-c26cef7edbd9",
   "status": "succeeded",
   "placement": "pending",
   "deploymentId": "1f0fd95a-ab48-4e86-add8-c3b9bc2c6507",
   "recipeId": "qwen3-asr-0.6b-cuda",
   "configId": "e3eaebf3-ccfe-5209-9086-ca055001f745",
   "modelId": "Qwen/Qwen3-ASR-0.6B",
-  "sourceAssetId": "961a006a-aaf9-5138-9104-643985bf48b0",
+  "sourceAssetId": "5c3f2a2e-32cb-511b-a5ee-b260d2bfa9da",
   "sourceFingerprint": "sha256:ceff9417f0c6c6236c2bae50cbfb7975dadab388f41ce852dfa1b53d849934ba",
   "outputs": [
     {
-      "id": "5158cf82-941e-56c1-85f8-fb92c27d0ecc",
+      "id": "86afd91f-2078-58b5-97c9-ebe7da6301ae",
       "fingerprint": "sha256:5618540f88f7167e0a4bb11a2a3a34d47a3655f571e39a56a7a4832df0c7be52"
     }
   ]

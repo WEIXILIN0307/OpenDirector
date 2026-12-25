@@ -1,0 +1,27 @@
+{
+  "fixture": "Mocked Windows H3 process on Linux",
+  "deployments": [
+    {
+      "id": "comfyui-h3-lite",
+      "recipeId": "comfyui-h3-lite",
+      "installed": true,
+      "state": "stopped",
+      "errorCode": null,
+      "capabilities": [
+        "t2v"
+      ],
+      "totalBytes": 123
+    },
+    {
+      "id": "comfyui-h3-lite",
+      "recipeId": "comfyui-h3-lite",
+      "installed": true,
+      "state": "running",
+      "errorCode": null,
+      "capabilities": [
+        "t2v"
+      ],
+      "totalBytes": 123
+    }
+  ]
+}

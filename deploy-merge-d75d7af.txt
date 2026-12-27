@@ -1,0 +1,40 @@
+OpenDirector PR #1352 · A6000 compatibility check after the ComfyUI refactor
+Target main d75d7af9ca582ea6ccfb7e47af068c5c9c1c127e
+Previous head a514cb76ceaf05eb8a14a92087751793e0806d4b
+Previous merge tree b3afa1c23de9b8e92a50b5fe422a5d31308b5c33
+Candidate head 66d9f70917d6e0acd00dcb80483a7e93d47875da
+Candidate merge tree 9f74251963527f6c557e26d27277212a46d961a1
+Linux x86_64, Ubuntu 22.04, Python 3.12.13
+HF_ENDPOINT=https://huggingface.co for the model source probes during mocked downloads.
+Windows H3 uses a double for the process, installed state and manager connection response.
+The H3 test calls the CLI and the real recipe routes after fixture setup. The revised test also exercises real connection registration.
+
+Previous head merged with main
+python -m pytest -q -rs --tb=short tests/python/providers/test_local_models.py tests/python/providers/test_comfy_shared.py tests/python/providers/test_local_runtime_install.py
+FAILED test_h3_cli_starts_an_installed_deployment_by_recipe_id
+The fixture tried to replace H3LiteEngine.connect, which main removed in #1403.
+1 failed, 180 passed, 1 skipped, 1 warning in 73.70s (0:01:13)
+
+Candidate source branch
+python -m pytest -q -rs --tb=short tests/python/providers/test_local_models.py::test_h3_cli_starts_an_installed_deployment_by_recipe_id
+1 passed, 1 warning in 2.32s
+
+Candidate merged with main
+python -m pytest -q -rs --tb=short tests/python/providers/test_local_models.py tests/python/providers/test_comfy_shared.py tests/python/providers/test_local_runtime_install.py
+SKIPPED [1] tests/python/providers/test_local_models.py:1778: Windows junction regression
+181 passed, 1 skipped, 1 warning in 61.99s (0:01:01)
+
+python -m pre_commit run --from-ref a514cb76ceaf05eb8a14a92087751793e0806d4b --to-ref 66d9f70917d6e0acd00dcb80483a7e93d47875da
+check yaml...........................................(no files to check)Skipped
+check json...........................................(no files to check)Skipped
+check toml...........................................(no files to check)Skipped
+check python ast.........................................................Passed
+check for merge conflicts................................................Passed
+debug statements (python)................................................Passed
+fix end of files.........................................................Passed
+mixed line ending........................................................Passed
+trim trailing whitespace.................................................Passed
+Lint GitHub Actions workflow files...................(no files to check)Skipped
+
+The follow-up commit affects only the fixture and assertion. The prior wheel and media show the runtime at a514cb76ceaf05eb8a14a92087751793e0806d4b.
+The warning is the existing Starlette TestClient deprecation. Windows hardware and hosted checks are separate.

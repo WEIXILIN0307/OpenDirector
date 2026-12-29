@@ -1,0 +1,11 @@
+{
+  "id": "73ce432f-0074-4d3c-aea5-da3a42182018",
+  "status": "succeeded",
+  "placement": "pending",
+  "outputs": [
+    {
+      "id": "51ee7053-cb64-5df9-b7bc-5a95b622d90f",
+      "kind": "text"
+    }
+  ]
+}

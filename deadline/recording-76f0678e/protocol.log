@@ -1,0 +1,6 @@
+HTTP stall PASS seconds_from_submit=1.005 actions=inventory,submit,get,release status=queued exit=1 pollError=None
+Agent TCP stall PASS seconds_from_submit=1.001 actions=inventory,submit,get status=queued exit=1 pollError=None
+HTTP trickle PASS seconds_from_submit=1.004 actions=inventory,submit,get,release status=queued exit=1 pollError=None
+Agent TCP trickle PASS seconds_from_submit=1.001 actions=inventory,submit,get status=queued exit=1 pollError=None
+HTTP offline PASS seconds_from_submit=0.506 actions=inventory,submit,get,release status=queued exit=1 pollError=unavailable
+HTTP cleanup PASS seconds_from_submit=0.604 actions=inventory,submit,get,release status=queued exit=1 pollError=unavailable

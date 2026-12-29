@@ -1,0 +1,38 @@
+OpenDirector PR #1353. Timeout and recovery recording
+Head 76f0678ea2d2dbda9e458028985dff71f1de5531
+Installed wheel SHA-256 816c732c1decc53679f236a745a244cd411bcce5eab6f5279acf4f9429224a1a
+Installed and committed cli.py SHA-256 f7d97029f4da71e79f124cca2cbd12590a54b15294e353ba126813da79c2b760
+Video SHA-256 975d5a79230cfd4962c640c47e45b857d5ab4bbc9b0535dd76be8daf0ff0a4d1
+H.264, 1280x720, 400 frames, 40 seconds. All frames decoded.
+
+Ubuntu 22.04, Python 3.12.13, RTX A6000, cached Qwen3-ASR-0.6B weights.
+The first startup attempt exceeded the harness's four-minute readiness window and was stopped.
+The recorded repeat allowed more time before recording. The CLI used the same wheel and runtime.
+
+The recording shows a fresh project importing the repository speech sample.
+Input docs/development/seed-audio-1-5-followups/quoted-speech.mp3
+Input SHA-256 ceff9417f0c6c6236c2bae50cbfb7975dadab388f41ce852dfa1b53d849934ba
+
+opendirector --project PROJECT model verify --deployment DEPLOYMENT --asset-id ASSET --operation-id TASK --timeout 0
+Exit 1, task 73ce432f-0074-4d3c-aea5-da3a42182018 was queued.
+opendirector --project PROJECT audio transcription-task TASK
+The same task succeeded with one text asset. Placement remained pending.
+opendirector --project PROJECT asset read --id OUTPUT
+欢迎来到Open Director的课堂。
+The deployment was stopped after the recording.
+
+The last screen runs HTTP and Agent TCP loopback fixtures with --timeout 1.
+python timeout_probe.py stall trickle offline cleanup
+These fixtures check time and receipt parsing, without inference or a live Agent gateway.
+HTTP stall PASS seconds_from_submit=1.005 actions=inventory,submit,get,release status=queued exit=1 pollError=None
+Agent TCP stall PASS seconds_from_submit=1.001 actions=inventory,submit,get status=queued exit=1 pollError=None
+HTTP trickle PASS seconds_from_submit=1.004 actions=inventory,submit,get,release status=queued exit=1 pollError=None
+Agent TCP trickle PASS seconds_from_submit=1.001 actions=inventory,submit,get status=queued exit=1 pollError=None
+HTTP offline PASS seconds_from_submit=0.506 actions=inventory,submit,get,release status=queued exit=1 pollError=unavailable
+HTTP cleanup PASS seconds_from_submit=0.604 actions=inventory,submit,get,release status=queued exit=1 pollError=unavailable
+
+Separate A6000 integration run with main a1a5ceaeeaf87fe5ac491ca36f33dd2380b3bd3c
+Tree dcea6aa41bf86cadd8175e41450de9c3293cfe0f
+python -m pytest -q -rs --tb=short tests/python/core/test_cli.py tests/python/agent/test_cli_invocation.py tests/python/providers/test_speech_transcription.py
+121 passed, 1 warning in 82.62s.
+The warning is the existing Starlette TestClient deprecation.

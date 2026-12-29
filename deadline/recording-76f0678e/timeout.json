@@ -1,0 +1,13 @@
+{
+  "projectId": "60206051-ff2b-4557-8d60-6ebc33820dc8",
+  "taskId": "73ce432f-0074-4d3c-aea5-da3a42182018",
+  "status": "queued",
+  "placement": "pending",
+  "deploymentId": "1f0fd95a-ab48-4e86-add8-c3b9bc2c6507",
+  "recipeId": "qwen3-asr-0.6b-cuda",
+  "configId": "e3eaebf3-ccfe-5209-9086-ca055001f745",
+  "modelId": "Qwen/Qwen3-ASR-0.6B",
+  "sourceAssetId": "22192f4f-1796-5126-9f70-10508e31fb3c",
+  "sourceFingerprint": "sha256:ceff9417f0c6c6236c2bae50cbfb7975dadab388f41ce852dfa1b53d849934ba",
+  "outputs": []
+}
